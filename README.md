@@ -14,6 +14,22 @@
 
 ---
 
+## 🌗 Tampilan Siang dan Malam
+
+Dashboard berbentuk rumah 3D dengan dua ruangan. Saat sensor cahaya membaca terang, yang tampil adalah ruang keluarga. Saat gelap, rumah berputar dan memperlihatkan kamar tidur.
+
+| Siang: ruang keluarga | Malam: kamar tidur |
+| :---: | :---: |
+| ![Ruang keluarga saat siang](docs/screenshots/siang.webp) | ![Kamar tidur saat malam](docs/screenshots/malam.webp) |
+| **Alarm saat ada gerakan** | **Grafik cahaya dan riwayat** |
+| ![Alarm berbunyi](docs/screenshots/alarm.webp) | ![Grafik cahaya dan riwayat aktivitas](docs/screenshots/riwayat.webp) |
+
+* **Ikuti sensor:** ruangan mengikuti pembacaan LDR (gelap `>= 2500 ADC`, terang `<= 1800 ADC`). Jika ESP32 belum terhubung, ruangan mengikuti jam (malam pukul 18.00 sampai 06.00).
+* **Siang / Malam:** pilih ruangannya sendiri. Pilihan ini hanya mengganti tampilan, tidak mengirim perintah ke ESP32.
+* **Coba simulasi:** muncul saat ESP32 belum terhubung. Semua saklar bisa dicoba di browser tanpa backend, MQTT, atau MySQL. Bisa juga dibuka langsung lewat `http://localhost:3000/?simulasi=1`.
+
+---
+
 ## 👥 Tim Pengembang (Kelompok 4)
 
 **Program Studi Teknik Informatika — Fakultas Ilmu Komputer, Universitas Pamulang**  
@@ -57,8 +73,8 @@
                                                              ▼
 ┌──────────────────────┐     REST API (HTTP)     ┌────────────────────────┐
 │   Web Dashboard      │ ◄─────────────────────► │   Backend Server       │
-│ Next.js + Tailwind + │                         │   Node.js + Express.js │
-│    Framer Motion     │                         └───────────┬────────────┘
+│ Next.js + TypeScript │                         │   Node.js + Express.js │
+│    + Three.js        │                         └───────────┬────────────┘
 └──────────────────────┘                                     │ SQL (mysql2)
                                                              ▼
                                                  ┌────────────────────────┐
@@ -74,7 +90,7 @@
   * Topik Perintah: `unpam/k4/231011450396/smarthome/command`
 * **Backend:** Node.js, Express.js, `mqtt`, `mysql2`, `cors`, `dotenv`.
 * **Database:** MySQL / MariaDB (`smarthome_db`).
-* **Frontend:** Next.js (App Router), TypeScript, Tailwind CSS, Lucide Icons, Framer Motion.
+* **Frontend:** Next.js (App Router), TypeScript, Three.js (ruangan 3D), CSS.
 
 ---
 
@@ -108,7 +124,10 @@ Project-IoT-SmartHome-K4/
 │   ├── app/
 │   │   ├── layout.tsx          # Metadata judul & layout utama
 │   │   └── page.tsx            # Halaman utama dashboard interaktif
-│   ├── public/                 # Aset gambar & logo
+│   ├── components/
+│   │   ├── scene/              # Ruang keluarga, kamar tidur, dan rumah 3D (Three.js)
+│   │   └── *.tsx               # Saklar dinding, grafik cahaya, riwayat, langit
+│   ├── lib/                    # Koneksi ke API, tipe data, dan simulasi ESP32
 │   ├── .env.local              # Konfigurasi URL API Backend
 │   └── package.json
 └── README.md                   # Dokumentasi & Manual Book
@@ -209,7 +228,7 @@ INSERT IGNORE INTO device_status (id, mode, state) VALUES (1, 'auto', 'LAMP_OFF'
    ```bash
    cd smarthome-frontend
    ```
-2. Pasang seluruh paket dependensi (termasuk `lucide-react` dan `framer-motion`):
+2. Pasang seluruh paket dependensi (termasuk `three`):
    ```bash
    npm install
    ```
@@ -231,7 +250,7 @@ INSERT IGNORE INTO device_status (id, mode, state) VALUES (1, 'auto', 'LAMP_OFF'
    👉 **[https://wokwi.com/projects/479507966495015937](https://wokwi.com/projects/479507966495015937)**
 2. Klik tombol **Start the simulation** (ikon **Play** berwarna hijau).
 3. Tunggu beberapa detik hingga **Serial Monitor** di bagian bawah menampilkan `WiFi=OK | MQTT=OK`.
-4. Kembali ke Web Dashboard (`http://localhost:3000`): indikator status di pojok kanan atas akan berubah menjadi hijau (**`ESP32 online · MQTT & MySQL terhubung`**) dan data sensor mulai diperbarui secara langsung.
+4. Kembali ke Web Dashboard (`http://localhost:3000`): indikator status di pojok kanan atas akan berubah menjadi hijau (**`ESP32 terhubung`**) dan data sensor mulai diperbarui secara langsung.
 
 ---
 
@@ -239,11 +258,11 @@ INSERT IGNORE INTO device_status (id, mode, state) VALUES (1, 'auto', 'LAMP_OFF'
 
 | Fitur | Cara Pengujian | Hasil yang Diharapkan |
 | :--- | :--- | :--- |
-| **Otomatisasi Lampu (LDR)** | Pastikan mode dashboard berada di **Otomatis**. Klik sensor LDR di Wokwi dan geser slider ke kiri (`>= 2500 ADC`). | Relay & NeoPixel Wokwi menyala otomatis; visualizer rumah di web menyala kuning dan nilai ADC naik. |
-| **Kontrol Manual & Warna RGB** | Klik **Manual** pada dashboard, nyalakan toggle **Lampu & relay**, lalu pilih warna **Merah / Hijau / Biru**. | NeoPixel di Wokwi berubah warna sesuai pilihan; muncul notifikasi *Terkonfirmasi* dan tercatat di tabel riwayat. |
-| **Deteksi Gerakan (PIR)** | Aktifkan toggle **Aktifkan keamanan**, lalu klik sensor PIR di Wokwi dan tekan **Simulate motion**. | Buzzer di Wokwi berbunyi 5 detik; banner darurat merah muncul di dashboard dan tercatat sebagai *Peringatan*. |
-| **Uji & Hentikan Alarm** | Klik tombol **Uji alarm** di dashboard, lalu klik **Hentikan alarm** / **Matikan Alarm Sekarang**. | Buzzer Wokwi berbunyi seketika saat diuji dan langsung berhenti saat tombol matikan ditekan. |
-| **Ekspor & Hapus Riwayat** | Klik **Ekspor CSV** untuk mengunduh laporan, atau **Hapus Riwayat** untuk mengosongkan log. | File `riwayat-smarthome-k4.csv` terunduh, atau tabel log dan database `control_log` terhapus bersih. |
+| **Otomatisasi Lampu (LDR)** | Pastikan mode dashboard berada di **Otomatis**. Klik sensor LDR di Wokwi dan geser slider ke kiri (`>= 2500 ADC`). | Relay & NeoPixel Wokwi menyala otomatis; rumah 3D di web berputar ke kamar tidur, lampunya menyala, dan nilai ADC naik. |
+| **Kontrol Manual & Warna RGB** | Klik **Manual** pada dashboard, tekan saklar **Lampu**, lalu pilih warna **Merah / Hijau / Biru**. | NeoPixel di Wokwi berubah warna sesuai pilihan; muncul notifikasi *Terkonfirmasi* dan tercatat di tabel riwayat. |
+| **Deteksi Gerakan (PIR)** | Aktifkan saklar **Keamanan**, lalu klik sensor PIR di Wokwi dan tekan **Simulate motion**. | Buzzer di Wokwi berbunyi 5 detik; banner darurat merah muncul di dashboard dan tercatat sebagai *Peringatan*. |
+| **Uji & Hentikan Alarm** | Klik tombol **Uji alarm** di dashboard, lalu klik **Hentikan alarm**. | Buzzer Wokwi berbunyi seketika saat diuji dan langsung berhenti saat tombol matikan ditekan. |
+| **Ekspor & Hapus Riwayat** | Klik **Ekspor CSV** untuk mengunduh laporan, atau **Hapus riwayat** untuk mengosongkan log. | File `riwayat-smarthome-k4.csv` terunduh, atau tabel log dan database `control_log` terhapus bersih. |
 
 ---
 
