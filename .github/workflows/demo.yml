@@ -1,0 +1,52 @@
+name: Demo publik
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "smarthome-frontend/**"
+      - ".github/workflows/demo.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: demo
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: smarthome-frontend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: smarthome-frontend/package-lock.json
+      - run: npm ci
+      # Versi demo selalu memakai simulasi, tanpa backend, MQTT, atau MySQL
+      - run: npm run build
+        env:
+          NEXT_PUBLIC_DEMO: "1"
+          DEMO_BASE_PATH: /${{ github.event.repository.name }}
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: smarthome-frontend/out
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
