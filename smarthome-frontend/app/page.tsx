@@ -8,8 +8,9 @@ import { Sky } from '@/components/sky';
 import { SwitchPlate } from '@/components/switch-plate';
 import { formatTime, formatUptime } from '@/lib/format';
 import { LAMP_COLORS, brightnessOf, type Command, type Telemetry } from '@/lib/types';
-import { EXPORT_URL, useSmartHome, type Link } from '@/lib/use-smart-home';
+import { EXPORT_URL, IS_DEMO, useSmartHome, type Link } from '@/lib/use-smart-home';
 
+const REPO_URL = 'https://github.com/MochamadOneSopyan/Smart_Home_IoT_Project';
 const WOKWI_URL = 'https://wokwi.com/projects/479507966495015937';
 
 type View = 'auto' | 'day' | 'night';
@@ -18,7 +19,7 @@ const STATUS: Record<Link, string> = {
   connecting: 'Menghubungkan',
   online: 'ESP32 terhubung',
   offline: 'ESP32 belum terhubung',
-  simulation: 'Mode simulasi'
+  simulation: IS_DEMO ? 'Demo, ESP32 disimulasikan' : 'Mode simulasi'
 };
 
 const COMMAND_DONE: Record<Command, string> = {
@@ -203,9 +204,15 @@ export default function SmartSpace() {
                 <button type="button" className="button" onClick={home.triggerMotion}>
                   Buat gerakan
                 </button>
-                <button type="button" className="button" onClick={home.stopSimulation}>
-                  Keluar simulasi
-                </button>
+                {IS_DEMO ? (
+                  <a className="button" href={REPO_URL} target="_blank" rel="noopener noreferrer">
+                    Lihat kodenya
+                  </a>
+                ) : (
+                  <button type="button" className="button" onClick={home.stopSimulation}>
+                    Keluar simulasi
+                  </button>
+                )}
               </>
             )}
           </div>

@@ -16,6 +16,9 @@ import {
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
 export const EXPORT_URL = `${API_URL}/logs/export`;
 
+/** Demo publik tidak pernah menghubungi backend atau perangkat sungguhan. */
+export const IS_DEMO = process.env.NEXT_PUBLIC_DEMO === '1';
+
 export type Link = 'connecting' | 'online' | 'offline' | 'simulation';
 
 async function getJson<T>(path: string): Promise<T | null> {
@@ -30,7 +33,7 @@ async function getJson<T>(path: string): Promise<T | null> {
 
 /** Satu pintu untuk data rumah: dari backend Express, atau dari simulasi di browser. */
 export function useSmartHome() {
-  const [link, setLink] = useState<Link>('connecting');
+  const [link, setLink] = useState<Link>(IS_DEMO ? 'simulation' : 'connecting');
   const [telemetry, setTelemetry] = useState<Telemetry>(initialTelemetry);
   const [history, setHistory] = useState<SensorSample[]>([]);
   const [logs, setLogs] = useState<ControlLog[]>([]);
@@ -58,7 +61,7 @@ export function useSmartHome() {
   }, []);
 
   useEffect(() => {
-    if (simulating) return;
+    if (simulating || IS_DEMO) return;
     const first = setTimeout(() => {
       void refreshStatus();
       void refreshRecords();
@@ -100,7 +103,7 @@ export function useSmartHome() {
 
   // Buka dengan ?simulasi=1 untuk langsung mencoba tanpa perangkat
   useEffect(() => {
-    if (!new URLSearchParams(window.location.search).has('simulasi')) return;
+    if (!IS_DEMO && !new URLSearchParams(window.location.search).has('simulasi')) return;
     const timer = setTimeout(startSimulation, 0);
     return () => clearTimeout(timer);
   }, [startSimulation]);

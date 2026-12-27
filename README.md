@@ -9,6 +9,9 @@
 
 **SmartSpace** adalah sistem **Internet of Things (IoT)** untuk pemantauan dan pengendalian pencahayaan serta keamanan ruangan secara *real-time* dan dua arah (*bidirectional*). Proyek ini mengintegrasikan mikrokontroler **ESP32** (disimulasikan pada **Wokwi**), protokol komunikasi **MQTT**, server **Node.js/Express.js**, database relasional **MySQL**, serta antarmuka **Web Dashboard interaktif berbasis Next.js**.
 
+🌐 **Demo langsung (ESP32 disimulasikan di browser):**  
+👉 **[https://mochamadonesopyan.github.io/Smart_Home_IoT_Project/](https://mochamadonesopyan.github.io/Smart_Home_IoT_Project/)**
+
 🔗 **Simulasi Perangkat Keras Virtual (Wokwi):**  
 👉 **[https://wokwi.com/projects/479507966495015937](https://wokwi.com/projects/479507966495015937)**
 
